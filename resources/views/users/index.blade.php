@@ -5,7 +5,7 @@
 @section('page-subtitle', __('ui.pages.users_subtitle'))
 
 @section('content')
-    <x-section-card :title="__('ui.pages.users_card')" subtitle="Only Owner (Pemilik) can create and manage employee access">
+    <x-section-card :title="__('ui.pages.users_card')" :subtitle="__('ui.forms.users_card_sub')">
         <x-slot:actions>
             <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">{{ __('ui.actions.add_employee') }}</a>
         </x-slot:actions>
@@ -56,7 +56,11 @@
             <x-empty-state
                 :title="__('ui.empty.no_users_title')"
                 :message="__('ui.empty.no_users_message')"
-            />
+            >
+                <x-slot:action>
+                    <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">{{ __('ui.actions.add_employee') }}</a>
+                </x-slot:action>
+            </x-empty-state>
         @else
             <div class="table-responsive">
                 <table class="data-table">

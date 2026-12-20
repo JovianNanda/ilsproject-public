@@ -5,30 +5,26 @@
 @section('page-subtitle', __('ui.pages.stock_distribution_subtitle'))
 
 @section('content')
-    <div class="stats-grid">
-        <x-stat-card
-            label="Total Distributions"
-            :value="number_format($stats['total_distributions'])"
-            hint="All transfer records"
-        />
-        <x-stat-card
-            label="In Transit"
-            :value="number_format($stats['in_transit_count'])"
-            hint="Awaiting receipt confirmation"
-        />
-        <x-stat-card
-            label="Received"
-            :value="number_format($stats['received_count'])"
-            hint="Completed inter-store transfers"
-        />
-        <x-stat-card
-            label="Total Units Sent"
-            :value="number_format($stats['total_units_sent'])"
-            hint="Excluding cancelled transfers"
-        />
+    <div class="kpi-strip" aria-label="{{ __('ui.pages.stock_distribution_title') }}">
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.total_distributions') }}</div>
+            <div class="kpi-strip-value">{{ number_format($stats['total_distributions']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.in_transit') }}</div>
+            <div class="kpi-strip-value priority-medium-value">{{ number_format($stats['in_transit_count']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.received') }}</div>
+            <div class="kpi-strip-value qty-positive">{{ number_format($stats['received_count']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.total_units_sent') }}</div>
+            <div class="kpi-strip-value">{{ number_format($stats['total_units_sent']) }}</div>
+        </div>
     </div>
 
-    <x-section-card title="Distribution History" subtitle="Track dispatched transfers, confirm arrivals, or cancel in-transit shipments">
+    <x-section-card :title="__('ui.forms.distribution_history')" :subtitle="__('ui.forms.distribution_history_sub')">
         <x-slot:actions>
             <a href="{{ route('stock-distribution.create') }}" class="btn btn-primary btn-sm">{{ __('ui.actions.create_distribution') }}</a>
         </x-slot:actions>
@@ -94,7 +90,11 @@
             <x-empty-state
                 :title="__('ui.empty.no_distributions_title')"
                 :message="__('ui.empty.no_distributions_message')"
-            />
+            >
+                <x-slot:action>
+                    <a href="{{ route('stock-distribution.create') }}" class="btn btn-primary btn-sm">{{ __('ui.actions.create_distribution') }}</a>
+                </x-slot:action>
+            </x-empty-state>
         @else
             <div class="table-responsive">
                 <table class="data-table">
@@ -116,10 +116,10 @@
                                 <td><span class="sku-code">{{ $distribution->reference_number }}</span></td>
                                 <td>
                                     <strong>{{ $distribution->sourceStore?->name }}</strong>
-                                    <span style="color: var(--text-muted);">&rarr;</span>
+                                    <span class="inline-arrow" aria-hidden="true">&rarr;</span>
                                     <strong>{{ $distribution->destinationStore?->name }}</strong>
                                 </td>
-                                <td style="white-space: nowrap;">{{ $distribution->sent_at?->format('d M Y H:i') }}</td>
+                                <td class="cell-nowrap">{{ $distribution->sent_at?->format('d M Y H:i') }}</td>
                                 <td>{{ number_format((int) $distribution->items_count) }}</td>
                                 <td class="qty-cell">
                                     {{ number_format((int) ($distribution->items_sum_quantity_sent ?? 0)) }}
@@ -127,13 +127,13 @@
                                     @if ($distribution->isReceived())
                                         {{ number_format((int) ($distribution->items_sum_quantity_received ?? 0)) }}
                                     @else
-                                        <span class="qty-zero">—</span>
+                                        <span class="qty-zero">-</span>
                                     @endif
                                 </td>
-                                <td>{{ $distribution->creator?->name ?? '—' }}</td>
+                                <td>{{ $distribution->creator?->name ?? '-' }}</td>
                                 <td>
                                     <x-badge :variant="$distribution->status?->badgeVariant() ?? 'neutral'">
-                                        {{ $distribution->status?->label() ?? 'Unknown' }}
+                                        {{ $distribution->status?->label() ?? '-' }}
                                     </x-badge>
                                 </td>
                                 <td>

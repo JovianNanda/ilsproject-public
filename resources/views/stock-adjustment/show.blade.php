@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $adjustment->reference_number.' — Stock Adjustment')
+@section('title', $adjustment->reference_number.' | '.__('ui.pages.stock_adjustment_title'))
 @section('page-title', $adjustment->reference_number)
 @section('page-subtitle', 'Manual stock correction details and audit ledger entry')
 
@@ -16,8 +16,8 @@
                 <x-badge :variant="$adjustment->status?->badgeVariant() ?? 'neutral'">
                     {{ $adjustment->status?->label() ?? 'Unknown' }}
                 </x-badge>
-                <a href="{{ route('stock-adjustment.create') }}" class="btn btn-primary btn-sm">New Adjustment</a>
-                <a href="{{ route('stock-adjustment.index') }}" class="btn btn-secondary btn-sm">All Adjustments</a>
+                <a href="{{ route('stock-adjustment.create') }}" class="btn btn-primary btn-sm">{{ __('ui.forms.new_adjustment') }}</a>
+                <a href="{{ route('stock-adjustment.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.forms.all_adjustments') }}</a>
             </div>
         </x-slot:actions>
 
@@ -50,7 +50,7 @@
             </div>
             <div class="detail-meta-item">
                 <span class="detail-meta-label">Adjusted By</span>
-                <span class="detail-meta-value">{{ $adjustment->adjuster?->name ?? '—' }}</span>
+                <span class="detail-meta-value">{{ $adjustment->adjuster?->name ?? '-' }}</span>
             </div>
         </div>
 
@@ -59,7 +59,7 @@
         </div>
     </x-section-card>
 
-    <x-section-card title="Audit Trail — Stock Movements" subtitle="Immutable movement ledger entry linked to this adjustment">
+    <x-section-card :title="__('ui.forms.audit_trail_title')" subtitle="Immutable movement ledger entry linked to this adjustment">
         @if ($adjustment->movements->isEmpty())
             <x-empty-state
                 title="No movements logged"
@@ -96,7 +96,7 @@
                                     {{ $movement->quantity_change >= 0 ? '+' : '' }}{{ number_format($movement->quantity_change) }}
                                 </td>
                                 <td class="qty-cell">{{ number_format($movement->quantity_after) }}</td>
-                                <td>{{ $movement->user?->name ?? '—' }}</td>
+                                <td>{{ $movement->user?->name ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

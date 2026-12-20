@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Create Stock Distribution')
-@section('page-title', 'Create Stock Distribution')
-@section('page-subtitle', 'Dispatch stock from one branch to the other without allowing negative source inventory')
+@section('title', __('ui.actions.create_distribution'))
+@section('page-title', __('ui.actions.create_distribution'))
+@section('page-subtitle', __('ui.pages.stock_distribution_subtitle'))
 
 @section('content')
     @php
@@ -32,19 +32,19 @@
         </x-alert>
     @endif
 
-    <form method="POST" action="{{ route('stock-distribution.store') }}" data-distribution-form>
+    <form method="POST" action="{{ route('stock-distribution.store') }}" data-distribution-form data-unit-label="{{ __('ui.js.pairs') }}">
         @csrf
 
         <script type="application/json" data-stock-map>@json($stockMap)</script>
 
-        <x-section-card title="Transfer Information" subtitle="Select source and destination stores for this inter-store transfer">
+        <x-section-card :title="__('ui.forms.transfer_info')" :subtitle="__('ui.forms.transfer_info_sub')">
             <x-slot:actions>
-                <a href="{{ route('stock-distribution.index') }}" class="btn btn-secondary btn-sm">Back to Distributions</a>
+                <a href="{{ route('stock-distribution.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.forms.back_to_distributions') }}</a>
             </x-slot:actions>
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="source_store_id" class="form-label">Source Store (Sending)</label>
+                    <label for="source_store_id" class="form-label">{{ __('ui.forms.source_sending') }}</label>
                     @if (auth()->user()?->isStoreScoped())
                         <input type="hidden" name="source_store_id" value="{{ auth()->user()->store_id }}" data-source-store>
                         <input
@@ -55,10 +55,10 @@
                             readonly
                             disabled
                         >
-                        <div style="margin-top: 4px; font-size: 12px; color: var(--text-muted);">Dispatches are locked to your assigned store.</div>
+                        <div class="form-hint">{{ __('ui.forms.locked_dispatch_hint') }}</div>
                     @else
-                        <select id="source_store_id" name="source_store_id" data-source-store class="form-control @error('source_store_id') is-invalid @enderror" required>
-                            <option value="">Select source store</option>
+                        <select id="source_store_id" name="source_store_id" data-source-store class="form-control @error('source_store_id') is-invalid @enderror" @error('source_store_id') aria-invalid="true" aria-describedby="source_store_id-error" @enderror required>
+                            <option value="">{{ __('ui.forms.select_store') }}</option>
                             @foreach ($stores as $store)
                                 <option value="{{ $store->id }}" {{ (string) $defaultSourceId === (string) $store->id ? 'selected' : '' }}>
                                     {{ $store->name }} ({{ $store->code }})
@@ -67,14 +67,14 @@
                         </select>
                     @endif
                     @error('source_store_id')
-                        <div class="form-error">{{ $message }}</div>
+                        <div id="source_store_id-error" class="form-error">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="form-group">
-                    <label for="destination_store_id" class="form-label">Destination Store (Receiving)</label>
-                    <select id="destination_store_id" name="destination_store_id" class="form-control @error('destination_store_id') is-invalid @enderror" required>
-                        <option value="">Select destination store</option>
+                    <label for="destination_store_id" class="form-label">{{ __('ui.forms.destination_receiving') }}</label>
+                    <select id="destination_store_id" name="destination_store_id" class="form-control @error('destination_store_id') is-invalid @enderror" @error('destination_store_id') aria-invalid="true" aria-describedby="destination_store_id-error" @enderror required>
+                        <option value="">{{ __('ui.forms.select_store') }}</option>
                         @foreach ($stores as $store)
                             @if (! auth()->user()?->isStoreScoped() || (int) $store->id !== (int) auth()->user()->store_id)
                                 <option value="{{ $store->id }}" {{ (string) $defaultDestinationId === (string) $store->id ? 'selected' : '' }}>
@@ -84,69 +84,71 @@
                         @endforeach
                     </select>
                     @error('destination_store_id')
-                        <div class="form-error">{{ $message }}</div>
+                        <div id="destination_store_id-error" class="form-error">{{ $message }}</div>
                     @enderror
                 </div>
             </div>
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="sent_at" class="form-label">Dispatched Date &amp; Time</label>
+                    <label for="sent_at" class="form-label">{{ __('ui.forms.dispatched_at') }}</label>
                     <input
                         id="sent_at"
                         type="datetime-local"
                         name="sent_at"
                         value="{{ $defaultSentAt }}"
                         class="form-control @error('sent_at') is-invalid @enderror"
+                        @error('sent_at') aria-invalid="true" aria-describedby="sent_at-error" @enderror
                         required
                     >
                     @error('sent_at')
-                        <div class="form-error">{{ $message }}</div>
+                        <div id="sent_at-error" class="form-error">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="form-group">
-                    <label for="notes" class="form-label">Transfer Notes (optional)</label>
+                    <label for="notes" class="form-label">{{ __('ui.forms.transfer_notes') }}</label>
                     <input
                         id="notes"
                         type="text"
                         name="notes"
                         value="{{ $defaultNotes }}"
                         class="form-control @error('notes') is-invalid @enderror"
-                        placeholder="e.g. Restock weekend display at Kerobokan"
+                        @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror
+                        placeholder="{{ __('ui.forms.transfer_notes_placeholder') }}"
                     >
                     @error('notes')
-                        <div class="form-error">{{ $message }}</div>
+                        <div id="notes-error" class="form-error">{{ $message }}</div>
                     @enderror
                 </div>
             </div>
         </x-section-card>
 
-        <x-section-card title="Transfer Line Items" subtitle="Stock is deducted immediately from the source store and added to the destination once receipt is confirmed">
+        <x-section-card :title="__('ui.forms.transfer_items')" :subtitle="__('ui.forms.transfer_items_sub')">
             <x-slot:actions>
-                <button type="button" class="btn btn-secondary btn-sm" data-repeater-add>+ Add Variant Row</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-repeater-add>{{ __('ui.forms.add_variant_row') }}</button>
             </x-slot:actions>
 
             @error('items')
-                <div class="form-error" style="margin-bottom: 12px;">{{ $message }}</div>
+                <div class="form-error mb-sm">{{ $message }}</div>
             @enderror
 
             <div class="table-responsive" data-item-repeater="distribution">
                 <table class="data-table line-items-table">
                     <thead>
                         <tr>
-                            <th style="width: 44%;">Product Variant (SKU)</th>
-                            <th style="width: 14%;">Available</th>
-                            <th style="width: 14%;">Qty Sent</th>
-                            <th style="width: 20%;">Row Note</th>
-                            <th style="width: 8%;">Action</th>
+                            <th class="col-variant">{{ __('ui.forms.product_variant_sku') }}</th>
+                            <th class="col-hint">{{ __('ui.forms.available') }}</th>
+                            <th class="col-qty">{{ __('ui.table.qty_sent') }}</th>
+                            <th class="col-note">{{ __('ui.forms.row_note') }}</th>
+                            <th class="col-action">{{ __('ui.forms.action') }}</th>
                         </tr>
                     </thead>
                     <tbody data-repeater-body>
                         @foreach ($rows as $index => $row)
                             <tr data-repeater-row>
                                 <td>
-                                    <label class="sr-only" for="dst-variant-{{ $index }}">Product Variant</label>
+                                    <label class="sr-only" for="dst-variant-{{ $index }}">{{ __('ui.forms.product_variant_sku') }}</label>
                                     <select
                                         id="dst-variant-{{ $index }}"
                                         name="items[{{ $index }}][product_variant_id]"
@@ -155,13 +157,13 @@
                                         class="form-control @error('items.'.$index.'.product_variant_id') is-invalid @enderror"
                                         required
                                     >
-                                        <option value="">Select variant...</option>
+                                        <option value="">{{ __('ui.forms.select_variant') }}</option>
                                         @foreach ($variants as $variant)
                                             <option
                                                 value="{{ $variant->id }}"
                                                 {{ (string) ($row['product_variant_id'] ?? '') === (string) $variant->id ? 'selected' : '' }}
                                             >
-                                                {{ $variant->sku }} — {{ $variant->product?->name }} / {{ $variant->color?->name }} / {{ $variant->size?->name }}
+                                                {{ $variant->sku }} | {{ $variant->product?->name }} / {{ $variant->color?->name }} / {{ $variant->size?->name }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -170,10 +172,10 @@
                                     @enderror
                                 </td>
                                 <td>
-                                    <span class="stock-hint" data-stock-hint>—</span>
+                                    <span class="stock-hint" data-stock-hint>-</span>
                                 </td>
                                 <td>
-                                    <label class="sr-only" for="dst-qty-{{ $index }}">Quantity Sent</label>
+                                    <label class="sr-only" for="dst-qty-{{ $index }}">{{ __('ui.table.qty_sent') }}</label>
                                     <input
                                         id="dst-qty-{{ $index }}"
                                         type="number"
@@ -190,7 +192,7 @@
                                     @enderror
                                 </td>
                                 <td>
-                                    <label class="sr-only" for="dst-note-{{ $index }}">Note</label>
+                                    <label class="sr-only" for="dst-note-{{ $index }}">{{ __('ui.forms.row_note') }}</label>
                                     <input
                                         id="dst-note-{{ $index }}"
                                         type="text"
@@ -198,11 +200,11 @@
                                         data-field="notes"
                                         value="{{ $row['notes'] ?? '' }}"
                                         class="form-control @error('items.'.$index.'.notes') is-invalid @enderror"
-                                        placeholder="Optional note"
+                                        placeholder="{{ __('ui.forms.optional_note') }}"
                                     >
                                 </td>
                                 <td>
-                                    <button type="button" class="btn btn-ghost btn-sm" data-repeater-remove>Remove</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-repeater-remove>{{ __('ui.actions.remove') }}</button>
                                 </td>
                             </tr>
                         @endforeach
@@ -220,16 +222,16 @@
                             class="form-control"
                             required
                         >
-                            <option value="">Select variant...</option>
+                            <option value="">{{ __('ui.forms.select_variant') }}</option>
                             @foreach ($variants as $variant)
                                 <option value="{{ $variant->id }}">
-                                    {{ $variant->sku }} — {{ $variant->product?->name }} / {{ $variant->color?->name }} / {{ $variant->size?->name }}
+                                    {{ $variant->sku }} | {{ $variant->product?->name }} / {{ $variant->color?->name }} / {{ $variant->size?->name }}
                                 </option>
                             @endforeach
                         </select>
                     </td>
                     <td>
-                        <span class="stock-hint" data-stock-hint>—</span>
+                        <span class="stock-hint" data-stock-hint>-</span>
                     </td>
                     <td>
                         <input
@@ -250,18 +252,18 @@
                             data-field="notes"
                             value=""
                             class="form-control"
-                            placeholder="Optional note"
+                            placeholder="{{ __('ui.forms.optional_note') }}"
                         >
                     </td>
                     <td>
-                        <button type="button" class="btn btn-ghost btn-sm" data-repeater-remove>Remove</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-repeater-remove>{{ __('ui.actions.remove') }}</button>
                     </td>
                 </tr>
             </template>
 
-            <div class="action-row" style="margin-top: 18px;">
-                <button type="submit" class="btn btn-primary">Dispatch Distribution</button>
-                <a href="{{ route('stock-distribution.index') }}" class="btn btn-secondary">Cancel</a>
+            <div class="action-row mt-lg">
+                <button type="submit" class="btn btn-primary">{{ __('ui.forms.dispatch_distribution') }}</button>
+                <a href="{{ route('stock-distribution.index') }}" class="btn btn-secondary">{{ __('ui.actions.cancel') }}</a>
             </div>
         </x-section-card>
     </form>

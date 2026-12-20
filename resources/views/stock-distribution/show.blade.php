@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $distribution->reference_number.' — Stock Distribution')
+@section('title', $distribution->reference_number.' | '.__('ui.pages.stock_distribution_title'))
 @section('page-title', $distribution->reference_number)
 @section('page-subtitle', 'Inter-store transfer details, receipt confirmation, and audit trail')
 
@@ -11,8 +11,8 @@
                 <x-badge :variant="$distribution->status?->badgeVariant() ?? 'neutral'">
                     {{ $distribution->status?->label() ?? 'Unknown' }}
                 </x-badge>
-                <a href="{{ route('stock-distribution.create') }}" class="btn btn-primary btn-sm">New Distribution</a>
-                <a href="{{ route('stock-distribution.index') }}" class="btn btn-secondary btn-sm">All Distributions</a>
+                <a href="{{ route('stock-distribution.create') }}" class="btn btn-primary btn-sm">{{ __('ui.forms.new_distribution') }}</a>
+                <a href="{{ route('stock-distribution.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.forms.all_distributions') }}</a>
             </div>
         </x-slot:actions>
 
@@ -33,15 +33,15 @@
             </div>
             <div class="detail-meta-item">
                 <span class="detail-meta-label">Dispatched By</span>
-                <span class="detail-meta-value">{{ $distribution->creator?->name ?? '—' }}</span>
+                <span class="detail-meta-value">{{ $distribution->creator?->name ?? '-' }}</span>
             </div>
             <div class="detail-meta-item">
                 <span class="detail-meta-label">Received At</span>
-                <span class="detail-meta-value">{{ $distribution->received_at?->format('d M Y, H:i') ?? 'Pending arrival' }}</span>
+                <span class="detail-meta-value">{{ $distribution->received_at?->format('d M Y, H:i') ?? __('ui.status.pending_arrival') }}</span>
             </div>
             <div class="detail-meta-item">
                 <span class="detail-meta-label">Confirmed By</span>
-                <span class="detail-meta-value">{{ $distribution->confirmer?->name ?? '—' }}</span>
+                <span class="detail-meta-value">{{ $distribution->confirmer?->name ?? '-' }}</span>
             </div>
         </div>
 
@@ -57,7 +57,7 @@
             <form method="POST" action="{{ route('stock-distribution.confirm', $distribution) }}">
                 @csrf
 
-                <div class="form-group" style="max-width: 300px;">
+                <div class="form-group max-w-sm">
                     <label for="received_at" class="form-label">Receipt Date &amp; Time</label>
                     <input
                         id="received_at"
@@ -133,8 +133,8 @@
                     </table>
                 </div>
 
-                <div class="action-row" style="margin-top: 18px;">
-                    <button type="submit" class="btn btn-primary">Confirm Receipt</button>
+                <div class="action-row mt-lg">
+                    <button type="submit" class="btn btn-primary">{{ __('ui.actions.confirm_receipt') }}</button>
                 </div>
             </form>
 
@@ -142,12 +142,12 @@
                 <form
                     method="POST"
                     action="{{ route('stock-distribution.cancel', $distribution) }}"
-                    style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);"
+                    class="cancel-bar"
                     data-confirm="{{ __('ui.confirm.cancel_distribution', ['reference' => $distribution->reference_number]) }}"
                 >
                     @csrf
                     <div class="action-row">
-                        <span style="font-size: 13px; color: var(--text-secondary);">Need to abort this shipment? Cancelling restores all sent quantities back to {{ $distribution->sourceStore?->name }}.</span>
+                        <span class="cancel-bar-text">Need to abort this shipment? Cancelling restores all sent quantities back to {{ $distribution->sourceStore?->name }}.</span>
                         <button type="submit" class="btn btn-danger btn-sm">{{ __('ui.actions.cancel_transfer') }}</button>
                     </div>
                 </form>
@@ -156,7 +156,7 @@
     @else
         <x-section-card title="Transfer Line Items ({{ number_format($distribution->items->count()) }})" subtitle="{{ $distribution->isInTransit() ? 'Awaiting receipt confirmation from '.$distribution->destinationStore?->name.' staff' : 'Final sent and received quantities for this distribution' }}">
             @if ($distribution->isInTransit())
-                <div class="detail-note" style="margin-top: 0; margin-bottom: 14px;">
+                <div class="detail-note mb-md">
                     <strong>In Transit:</strong> Awaiting receipt confirmation from <strong>{{ $distribution->destinationStore?->name }}</strong> staff or a multi-store supervisor.
                 </div>
             @endif
@@ -190,7 +190,7 @@
                                 <td>{{ $variant?->size?->name }}</td>
                                 <td class="qty-cell">{{ number_format($item->quantity_sent) }}</td>
                                 <td class="qty-cell {{ $item->quantity_received !== null && $item->quantity_received < $item->quantity_sent ? 'qty-negative' : '' }}">
-                                    {{ $item->quantity_received !== null ? number_format($item->quantity_received) : '—' }}
+                                    {{ $item->quantity_received !== null ? number_format($item->quantity_received) : '-' }}
                                 </td>
                                 @php
                                     $itemDiff = $item->quantity_received !== null
@@ -199,14 +199,14 @@
                                 @endphp
                                 <td class="qty-cell {{ $itemDiff !== null && $itemDiff < 0 ? 'qty-negative' : 'diff-zero' }}">
                                     @if ($itemDiff === null)
-                                        —
+                                        -
                                     @elseif ($itemDiff === 0)
                                         0
                                     @else
                                         {{ number_format($itemDiff) }}
                                     @endif
                                 </td>
-                                <td>{{ $item->notes ?: '—' }}</td>
+                                <td>{{ $item->notes ?: '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -217,12 +217,12 @@
                 <form
                     method="POST"
                     action="{{ route('stock-distribution.cancel', $distribution) }}"
-                    style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);"
+                    class="cancel-bar"
                     data-confirm="{{ __('ui.confirm.cancel_distribution', ['reference' => $distribution->reference_number]) }}"
                 >
                     @csrf
                     <div class="action-row">
-                        <span style="font-size: 13px; color: var(--text-secondary);">Need to abort this shipment? Cancelling restores all sent quantities back to {{ $distribution->sourceStore?->name }}.</span>
+                        <span class="cancel-bar-text">Need to abort this shipment? Cancelling restores all sent quantities back to {{ $distribution->sourceStore?->name }}.</span>
                         <button type="submit" class="btn btn-danger btn-sm">{{ __('ui.actions.cancel_transfer') }}</button>
                     </div>
                 </form>
@@ -230,7 +230,7 @@
         </x-section-card>
     @endif
 
-    <x-section-card title="Audit Trail — Stock Movements" subtitle="Immutable movement entries across source and destination stores">
+    <x-section-card :title="__('ui.forms.audit_trail_title')" subtitle="Immutable movement entries across source and destination stores">
         @if ($distribution->movements->isEmpty())
             <x-empty-state
                 title="No movements logged"
@@ -267,7 +267,7 @@
                                     {{ $movement->quantity_change >= 0 ? '+' : '' }}{{ number_format($movement->quantity_change) }}
                                 </td>
                                 <td class="qty-cell">{{ number_format($movement->quantity_after) }}</td>
-                                <td>{{ $movement->user?->name ?? '—' }}</td>
+                                <td>{{ $movement->user?->name ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

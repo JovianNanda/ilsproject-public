@@ -28,7 +28,7 @@ class LocaleSwitchTest extends TestCase
             ->assertOk()
             ->assertSee('Masuk ke akun Anda');
 
-        // Authenticated UI reflects Indonesian across dashboard, priority labels, and PDF
+        // Authenticated UI reflects Indonesian across dashboard, priority labels, pagination, and PDF
         $this->actingAs($owner)
             ->get(route('dashboard'))
             ->assertOk()
@@ -36,7 +36,9 @@ class LocaleSwitchTest extends TestCase
             ->assertSee('Manajemen Pengguna')
             ->assertSee('Keluar')
             ->assertSee('Prioritas Tinggi')
-            ->assertSee('Unduh PDF');
+            ->assertSee('Unduh PDF')
+            ->assertSee('Menu akun')
+            ->assertSee('Cabang');
 
         $pdfResponse = $this->actingAs($owner)->get(route('reports.pdf', ['report_type' => 'restock_priority']));
         $pdfResponse->assertOk();

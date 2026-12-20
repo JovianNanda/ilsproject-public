@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $opname->reference_number.' — Stock Opname')
+@section('title', $opname->reference_number.' | '.__('ui.pages.stock_opname_title'))
 @section('page-title', $opname->reference_number)
 @section('page-subtitle', 'Physical count discrepancy review and stock reconciliation audit trail')
 
@@ -16,8 +16,8 @@
                     {{ $opname->status?->label() ?? 'Unknown' }}
                 </x-badge>
                 <a href="{{ route('stock-opname.pdf', $opname) }}" class="btn btn-secondary btn-sm">{{ __('ui.actions.download_pdf') }}</a>
-                <a href="{{ route('stock-opname.create') }}" class="btn btn-primary btn-sm">New Opname</a>
-                <a href="{{ route('stock-opname.index') }}" class="btn btn-secondary btn-sm">All Sessions</a>
+                <a href="{{ route('stock-opname.create') }}" class="btn btn-primary btn-sm">{{ __('ui.forms.new_opname_short') }}</a>
+                <a href="{{ route('stock-opname.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.forms.all_sessions') }}</a>
             </div>
         </x-slot:actions>
 
@@ -36,7 +36,7 @@
             </div>
             <div class="detail-meta-item">
                 <span class="detail-meta-label">Conducted By</span>
-                <span class="detail-meta-value">{{ $opname->conductor?->name ?? '—' }}</span>
+                <span class="detail-meta-value">{{ $opname->conductor?->name ?? '-' }}</span>
             </div>
             <div class="detail-meta-item">
                 <span class="detail-meta-label">Items Counted</span>
@@ -58,18 +58,26 @@
 
         @if ($opname->isDraft())
             @if (auth()->user()?->canOperateStore($opname->store_id))
-                <div class="detail-note" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <div class="detail-note draft-banner">
                     <span>
                         <strong>Draft Review:</strong> Finalizing will reconcile inventory balances to the physical counts below. Only items with a non-zero difference will create <code>opname</code> stock movements.
                     </span>
                     <div class="action-row">
-                        <form method="POST" action="{{ route('stock-opname.finalize', $opname) }}">
+                        <form
+                            method="POST"
+                            action="{{ route('stock-opname.finalize', $opname) }}"
+                            data-confirm="{{ __('ui.confirm.finalize_opname', ['reference' => $opname->reference_number]) }}"
+                        >
                             @csrf
-                            <button type="submit" class="btn btn-primary">Finalize &amp; Reconcile Stock</button>
+                            <button type="submit" class="btn btn-primary">{{ __('ui.forms.finalize_reconcile') }}</button>
                         </form>
-                        <form method="POST" action="{{ route('stock-opname.cancel', $opname) }}">
+                        <form
+                            method="POST"
+                            action="{{ route('stock-opname.cancel', $opname) }}"
+                            data-confirm="{{ __('ui.confirm.cancel_opname', ['reference' => $opname->reference_number]) }}"
+                        >
                             @csrf
-                            <button type="submit" class="btn btn-danger btn-sm">Cancel Draft</button>
+                            <button type="submit" class="btn btn-danger btn-sm">{{ __('ui.forms.cancel_draft') }}</button>
                         </form>
                     </div>
                 </div>
@@ -118,7 +126,7 @@
                                     {{ $item->difference > 0 ? '+' : '' }}{{ number_format($item->difference) }}
                                 </x-badge>
                             </td>
-                            <td>{{ $item->notes ?: '—' }}</td>
+                            <td>{{ $item->notes ?: '-' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -126,7 +134,7 @@
         </div>
     </x-section-card>
 
-    <x-section-card title="Audit Trail — Stock Movements" subtitle="Opname reconciliation movements generated when this session was finalized">
+    <x-section-card :title="__('ui.forms.audit_trail_title')" subtitle="Opname reconciliation movements generated when this session was finalized">
         @if ($opname->movements->isEmpty())
             <x-empty-state
                 title="No movements logged"
@@ -163,7 +171,7 @@
                                     {{ $movement->quantity_change >= 0 ? '+' : '' }}{{ number_format($movement->quantity_change) }}
                                 </td>
                                 <td class="qty-cell">{{ number_format($movement->quantity_after) }}</td>
-                                <td>{{ $movement->user?->name ?? '—' }}</td>
+                                <td>{{ $movement->user?->name ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

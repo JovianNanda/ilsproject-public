@@ -1,14 +1,18 @@
 @if ($paginator->hasPages())
-    <nav class="pagination-bar" aria-label="Pagination Navigation">
+    <nav class="pagination-bar" aria-label="{{ __('ui.pagination.aria_label') }}">
         <div class="pagination-summary">
-            Showing {{ $paginator->firstItem() ?? 0 }} to {{ $paginator->lastItem() ?? 0 }} of {{ $paginator->total() }} entries
+            {{ __('ui.pagination.showing', [
+                'from' => $paginator->firstItem() ?? 0,
+                'to' => $paginator->lastItem() ?? 0,
+                'total' => $paginator->total(),
+            ]) }}
         </div>
 
         <div class="pagination-links">
             @if ($paginator->onFirstPage())
-                <span class="page-link is-disabled" aria-disabled="true">Prev</span>
+                <span class="page-link is-disabled" aria-disabled="true">{{ __('ui.pagination.prev') }}</span>
             @else
-                <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">Prev</a>
+                <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('ui.pagination.prev') }}</a>
             @endif
 
             @foreach ($elements as $element)
@@ -28,9 +32,9 @@
             @endforeach
 
             @if ($paginator->hasMorePages())
-                <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">Next</a>
+                <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('ui.pagination.next') }}</a>
             @else
-                <span class="page-link is-disabled" aria-disabled="true">Next</span>
+                <span class="page-link is-disabled" aria-disabled="true">{{ __('ui.pagination.next') }}</span>
             @endif
         </div>
     </nav>
