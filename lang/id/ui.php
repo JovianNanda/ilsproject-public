@@ -28,6 +28,8 @@ return [
     'topbar' => [
         'all_stores' => 'Semua Toko',
         'sign_out' => 'Keluar',
+        'account_menu' => 'Menu akun',
+        'branch' => 'Cabang',
     ],
 
     'auth' => [

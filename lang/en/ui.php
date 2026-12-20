@@ -28,6 +28,8 @@ return [
     'topbar' => [
         'all_stores' => 'All Stores',
         'sign_out' => 'Sign Out',
+        'account_menu' => 'Account menu',
+        'branch' => 'Branch',
     ],
 
     'auth' => [

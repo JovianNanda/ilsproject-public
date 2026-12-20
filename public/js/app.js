@@ -18,8 +18,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const accountMenu = document.querySelector('[data-account-menu]');
+    const accountTrigger = accountMenu ? accountMenu.querySelector('.account-trigger') : null;
+    const accountPanel = accountMenu ? accountMenu.querySelector('.account-dropdown') : null;
+
+    const closeAccountMenu = (restoreFocus = false) => {
+        if (!accountMenu || !accountTrigger || !accountPanel || accountPanel.hidden) return;
+        accountPanel.hidden = true;
+        accountMenu.classList.remove('is-open');
+        accountTrigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) {
+            accountTrigger.focus();
+        }
+    };
+
+    const toggleAccountMenu = () => {
+        if (!accountMenu || !accountTrigger || !accountPanel) return;
+        const willOpen = accountPanel.hidden;
+        accountPanel.hidden = !willOpen;
+        accountMenu.classList.toggle('is-open', willOpen);
+        accountTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    };
+
+    if (accountTrigger && accountPanel) {
+        accountTrigger.addEventListener('click', (event) => {
+            event.stopPropagation();
+            toggleAccountMenu();
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!accountMenu.contains(event.target)) {
+                closeAccountMenu(false);
+            }
+        });
+    }
+
     const openSidebar = () => {
         if (!sidebar || !backdrop) return;
+        closeAccountMenu(false);
         sidebar.classList.add('is-open');
         backdrop.classList.add('is-open');
         document.body.classList.add('is-drawer-open');
@@ -44,7 +80,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && sidebar && sidebar.classList.contains('is-open')) {
+        if (event.key !== 'Escape') return;
+        if (accountPanel && !accountPanel.hidden) {
+            closeAccountMenu(true);
+            return;
+        }
+        if (sidebar && sidebar.classList.contains('is-open')) {
             closeSidebar(true);
         }
     });

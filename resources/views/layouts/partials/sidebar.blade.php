@@ -1,10 +1,5 @@
 @php
     $user = auth()->user();
-    $initials = collect(explode(' ', trim($user?->name ?? 'IL')))
-        ->filter()
-        ->take(2)
-        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
-        ->implode('');
 @endphp
 
 <aside id="app-sidebar" class="sidebar" aria-label="Primary Sidebar">
@@ -243,23 +238,6 @@
     </nav>
 
     <div class="sidebar-footer">
-        <div class="sidebar-user-card">
-            <div class="sidebar-user-row">
-                <span class="sidebar-avatar {{ $user?->isOwner() ? 'is-owner' : '' }}" aria-hidden="true">{{ $initials }}</span>
-                <div class="sidebar-user-info">
-                    <div class="sidebar-account-name">{{ $user?->name }}</div>
-                    <div class="sidebar-account-meta">
-                        {{ $user?->role?->label() }} &middot; {{ $user?->store?->name ?? __('ui.topbar.all_stores') }}
-                    </div>
-                </div>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}" class="sidebar-mobile-logout">
-                @csrf
-                <button type="submit" class="btn sidebar-signout-btn">{{ __('ui.topbar.sign_out') }}</button>
-            </form>
-        </div>
-
         <div class="sidebar-branches-note">Toko Barito &middot; Toko Kerobokan</div>
     </div>
 </aside>
