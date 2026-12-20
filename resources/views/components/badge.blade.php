@@ -9,7 +9,6 @@
         'warning' => 'badge badge-warning',
         'danger' => 'badge badge-danger',
         'info' => 'badge badge-info',
-        'soon' => 'badge badge-soon',
         default => 'badge badge-neutral',
     };
 @endphp

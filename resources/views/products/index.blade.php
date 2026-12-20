@@ -5,7 +5,7 @@
 @section('page-subtitle', __('ui.pages.products_subtitle'))
 
 @section('content')
-    <x-section-card title="Product Models" subtitle="Category → Product Model → Product Variant hierarchy">
+    <x-section-card :title="__('ui.forms.product_models')" :subtitle="__('ui.forms.product_models_sub')">
         <x-slot:actions>
             <div class="header-actions">
                 <a href="{{ route('catalog-attributes.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.actions.manage_attributes') }}</a>
@@ -59,7 +59,11 @@
             <x-empty-state
                 :title="__('ui.empty.no_products_title')"
                 :message="__('ui.empty.no_products_message')"
-            />
+            >
+                <x-slot:action>
+                    <a href="{{ route('products.create') }}" class="btn btn-primary btn-sm">{{ __('ui.actions.add_product') }}</a>
+                </x-slot:action>
+            </x-empty-state>
         @else
             <div class="table-responsive">
                 <table class="data-table">
@@ -79,7 +83,7 @@
                             <tr>
                                 <td><span class="sku-code">{{ $product->code }}</span></td>
                                 <td>
-                                    <a href="{{ route('products.show', $product) }}" style="font-weight: 700; text-decoration: underline;">
+                                    <a href="{{ route('products.show', $product) }}" class="table-link">
                                         {{ $product->name }}
                                     </a>
                                 </td>

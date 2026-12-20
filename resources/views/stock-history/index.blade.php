@@ -5,30 +5,26 @@
 @section('page-subtitle', __('ui.pages.stock_history_subtitle'))
 
 @section('content')
-    <div class="stats-grid">
-        <x-stat-card
-            label="Total Movements"
-            :value="number_format($stats['total_movements'])"
-            hint="Entries matching active filters"
-        />
-        <x-stat-card
-            label="Total Inflow (+)"
-            :value="'+'.number_format($stats['total_inflow'])"
-            hint="Receiving, returns, positive adjustments"
-        />
-        <x-stat-card
-            label="Total Outflow (-)"
-            :value="'-'.number_format($stats['total_outflow'])"
-            hint="Dispatches, shortages, reductions"
-        />
-        <x-stat-card
-            label="Net Change"
-            :value="($stats['net_change'] >= 0 ? '+' : '').number_format($stats['net_change'])"
-            hint="Inflow minus outflow in scope"
-        />
+    <div class="kpi-strip" aria-label="{{ __('ui.pages.stock_history_title') }}">
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.total_movements') }}</div>
+            <div class="kpi-strip-value">{{ number_format($stats['total_movements']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.total_inflow') }}</div>
+            <div class="kpi-strip-value qty-positive">+{{ number_format($stats['total_inflow']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.total_outflow') }}</div>
+            <div class="kpi-strip-value qty-negative">-{{ number_format($stats['total_outflow']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.net_change') }}</div>
+            <div class="kpi-strip-value">{{ ($stats['net_change'] >= 0 ? '+' : '').number_format($stats['net_change']) }}</div>
+        </div>
     </div>
 
-    <x-section-card title="Movement Audit Ledger" subtitle="Inspect receiving batches, inter-store transfers, stock opname reconciliations, and manual adjustments">
+    <x-section-card :title="__('ui.forms.history_card_title')" :subtitle="__('ui.forms.history_card_sub')">
         <x-slot:actions>
             @php
                 $historyExportParams = array_filter(['report_type' => 'stock_movements', 'store_id' => $filters['store_id'], 'movement_type' => $filters['movement_type'], 'date_from' => $filters['date_from'], 'date_to' => $filters['date_to']]);
@@ -141,7 +137,7 @@
                                 $refRoute = $movement->referenceRoute();
                             @endphp
                             <tr>
-                                <td style="white-space: nowrap;">{{ $movement->occurred_at?->format('d M Y H:i') }}</td>
+                                <td class="cell-nowrap">{{ $movement->occurred_at?->format('d M Y H:i') }}</td>
                                 <td>
                                     <x-badge :variant="$movement->movementTypeBadge()">
                                         {{ $movement->movementTypeLabel() }}
@@ -155,10 +151,10 @@
                                     {{ $movement->quantity_change >= 0 ? '+' : '' }}{{ number_format($movement->quantity_change) }}
                                 </td>
                                 <td class="qty-cell">{{ number_format($movement->quantity_after) }}</td>
-                                <td style="white-space: nowrap;">
+                                <td class="cell-nowrap">
                                     @if ($refNumber && $refRoute)
                                         @can('manage-stock-operations')
-                                            <a href="{{ $refRoute }}" class="sku-code" style="text-decoration: underline;">
+                                            <a href="{{ $refRoute }}" class="sku-code sku-link">
                                                 {{ $refNumber }}
                                             </a>
                                         @else
@@ -167,11 +163,11 @@
                                     @elseif ($refNumber)
                                         <span class="sku-code">{{ $refNumber }}</span>
                                     @else
-                                        <span class="qty-zero">—</span>
+                                        <span class="qty-zero">-</span>
                                     @endif
                                 </td>
-                                <td>{{ $movement->user?->name ?? '—' }}</td>
-                                <td>{{ $movement->notes ?: '—' }}</td>
+                                <td>{{ $movement->user?->name ?? '-' }}</td>
+                                <td>{{ $movement->notes ?: '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

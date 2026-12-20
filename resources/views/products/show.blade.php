@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $product->name.' — Variants')
+@section('title', $product->name.' | '.__('ui.table.variants'))
 @section('page-title', $product->name)
 @section('page-subtitle', ($product->category?->name ?? 'Category').' · Code '.$product->code)
 

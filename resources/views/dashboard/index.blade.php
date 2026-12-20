@@ -120,7 +120,7 @@
                     @endphp
                     <div class="branch-card">
                         <div class="branch-card-top">
-                            <div style="min-width: 0;">
+                            <div class="min-w-0">
                                 <div class="branch-title">
                                     {{ $store->name }}<span class="branch-code">{{ $store->code }}</span>
                                 </div>
@@ -161,9 +161,9 @@
                         $catStock = (int) ($category->total_stock ?? 0);
                         $barWidth = (int) round(($catVariants / $maxVariants) * 100);
                     @endphp
-                    <div class="breakdown-item">
+                    <div class="breakdown-item breakdown-item--stacked">
                         <div class="breakdown-row">
-                            <div style="min-width: 0;">
+                            <div class="min-w-0">
                                 <div class="breakdown-title">{{ $category->name }}</div>
                                 <div class="breakdown-meta">
                                     {{ __('ui.dashboard.models_count', ['count' => number_format((int) $category->products_count)]) }}
@@ -176,7 +176,7 @@
                                 <div class="breakdown-metric-label">{{ __('ui.dashboard.variants_label') }}</div>
                             </div>
                         </div>
-                        <div class="meter-track" style="margin-bottom: 0;" aria-hidden="true">
+                        <div class="meter-track mb-0" aria-hidden="true">
                             <div class="meter-fill" style="width: {{ $barWidth }}%;"></div>
                         </div>
                     </div>
@@ -274,7 +274,7 @@
                         <tbody>
                             @foreach ($recentMovements as $movement)
                                 <tr>
-                                    <td style="white-space: nowrap;">{{ $movement->occurred_at?->format('d M H:i') }}</td>
+                                    <td class="cell-nowrap">{{ $movement->occurred_at?->format('d M H:i') }}</td>
                                     <td>{{ $movement->store?->code ?? $movement->store?->name }}</td>
                                     <td><span class="sku-code">{{ $movement->productVariant?->sku }}</span></td>
                                     <td>

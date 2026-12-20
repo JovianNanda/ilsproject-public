@@ -5,30 +5,26 @@
 @section('page-subtitle', __('ui.pages.stock_overview_subtitle'))
 
 @section('content')
-    <div class="stats-grid">
-        <x-stat-card
-            label="Tracked Variant-Store Rows"
-            :value="number_format($stats['tracked_rows'])"
-            hint="In current store scope"
-        />
-        <x-stat-card
-            label="Total Stock Units"
-            :value="number_format($stats['total_units'])"
-            hint="Total physical pairs recorded"
-        />
-        <x-stat-card
-            label="Out of Stock Rows"
-            :value="number_format($stats['out_of_stock'])"
-            hint="Variants currently at 0 pairs"
-        />
-        <x-stat-card
-            label="Low Stock Alerts"
-            :value="number_format($stats['low_stock'])"
-            hint="Rows at or below minimum threshold"
-        />
+    <div class="kpi-strip" aria-label="{{ __('ui.pages.stock_overview_title') }}">
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.tracked_rows') }}</div>
+            <div class="kpi-strip-value">{{ number_format($stats['tracked_rows']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.total_stock_units') }}</div>
+            <div class="kpi-strip-value">{{ number_format($stats['total_units']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.out_of_stock_rows') }}</div>
+            <div class="kpi-strip-value qty-negative">{{ number_format($stats['out_of_stock']) }}</div>
+        </div>
+        <div class="kpi-strip-item">
+            <div class="kpi-strip-label">{{ __('ui.kpi.low_stock_alerts') }}</div>
+            <div class="kpi-strip-value priority-medium-value">{{ number_format($stats['low_stock']) }}</div>
+        </div>
     </div>
 
-    <x-section-card :title="__('ui.pages.stock_matrix')" subtitle="Filter across Toko Barito and Toko Kerobokan by category, model, color, size, or stock state">
+    <x-section-card :title="__('ui.pages.stock_matrix')" :subtitle="__('ui.forms.stock_matrix_sub')">
         <form method="GET" action="{{ route('stock-overview.index') }}" class="filter-form-wide">
             <div>
                 <label for="store_id" class="form-label">{{ __('ui.filters.store') }}</label>
@@ -122,9 +118,13 @@
 
         @if ($inventories->isEmpty())
             <x-empty-state
-                :title="__('ui.empty.no_inventory_title')"
-                :message="__('ui.empty.no_inventory_message')"
-            />
+                :title="__('ui.forms.no_stock_rows_title')"
+                :message="__('ui.forms.no_stock_rows_message')"
+            >
+                <x-slot:action>
+                    <a href="{{ route('stock-overview.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.actions.reset') }}</a>
+                </x-slot:action>
+            </x-empty-state>
         @else
             <div class="table-responsive">
                 <table class="data-table">

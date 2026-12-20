@@ -127,37 +127,61 @@
     </x-section-card>
 
     @if ($activeType === 'stock_summary')
-        <div class="stats-grid">
-            <x-stat-card label="Tracked Rows" :value="number_format($report['stats']['tracked_rows'])" hint="Variant-store combinations" />
-            <x-stat-card label="Total Stock Units" :value="number_format($report['stats']['total_units'])" hint="Physical pairs on hand" />
-            <x-stat-card :label="__('ui.status.out_of_stock')" :value="number_format($report['stats']['out_of_stock'])" hint="Rows currently at 0 pairs" />
-            <x-stat-card :label="__('ui.status.low_stock')" :value="number_format($report['stats']['low_stock'])" hint="At or below minimum stock" />
+        <div class="kpi-strip">
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.tracked_rows') }}</div>
+                <div class="kpi-strip-value">{{ number_format($report['stats']['tracked_rows']) }}</div>
+            </div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.total_stock_units') }}</div>
+                <div class="kpi-strip-value">{{ number_format($report['stats']['total_units']) }}</div>
+            </div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.status.out_of_stock') }}</div>
+                <div class="kpi-strip-value qty-negative">{{ number_format($report['stats']['out_of_stock']) }}</div>
+            </div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.status.low_stock') }}</div>
+                <div class="kpi-strip-value priority-medium-value">{{ number_format($report['stats']['low_stock']) }}</div>
+            </div>
         </div>
     @elseif ($activeType === 'stock_movements')
-        <div class="stats-grid">
-            <x-stat-card label="Total Movements" :value="number_format($report['stats']['total_movements'])" hint="In selected filter scope" />
-            <x-stat-card label="Total Inflow (+)" :value="'+'.number_format($report['stats']['total_inflow'])" hint="Positive stock changes" />
-            <x-stat-card label="Total Outflow (-)" :value="'-'.number_format($report['stats']['total_outflow'])" hint="Negative stock changes" />
-            <x-stat-card label="Net Change" :value="($report['stats']['net_change'] >= 0 ? '+' : '').number_format($report['stats']['net_change'])" hint="Inflow minus outflow" />
+        <div class="kpi-strip">
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.total_movements') }}</div>
+                <div class="kpi-strip-value">{{ number_format($report['stats']['total_movements']) }}</div>
+            </div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.total_inflow') }}</div>
+                <div class="kpi-strip-value qty-positive">+{{ number_format($report['stats']['total_inflow']) }}</div>
+            </div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.total_outflow') }}</div>
+                <div class="kpi-strip-value qty-negative">-{{ number_format($report['stats']['total_outflow']) }}</div>
+            </div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.net_change') }}</div>
+                <div class="kpi-strip-value">{{ ($report['stats']['net_change'] >= 0 ? '+' : '').number_format($report['stats']['net_change']) }}</div>
+            </div>
         </div>
     @else
-        <div class="stats-grid">
-            <div class="stat-card is-priority-high">
-                <div class="stat-label">{{ __('ui.priority.high') }}</div>
-                <div class="stat-value qty-negative">{{ number_format($report['stats']['high_count']) }}</div>
-                <div class="stat-hint">{{ __('ui.dashboard.triage_high_hint') }}</div>
+        <div class="kpi-strip">
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.priority.high') }}</div>
+                <div class="kpi-strip-value qty-negative">{{ number_format($report['stats']['high_count']) }}</div>
             </div>
-            <div class="stat-card is-priority-medium">
-                <div class="stat-label">{{ __('ui.priority.medium') }}</div>
-                <div class="stat-value" style="color: var(--priority-medium-text);">{{ number_format($report['stats']['medium_count']) }}</div>
-                <div class="stat-hint">{{ __('ui.dashboard.triage_medium_hint') }}</div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.priority.medium') }}</div>
+                <div class="kpi-strip-value priority-medium-value">{{ number_format($report['stats']['medium_count']) }}</div>
             </div>
-            <div class="stat-card is-priority-low">
-                <div class="stat-label">{{ __('ui.priority.low') }}</div>
-                <div class="stat-value qty-positive">{{ number_format($report['stats']['low_count']) }}</div>
-                <div class="stat-hint">{{ __('ui.dashboard.triage_low_hint') }}</div>
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.priority.low') }}</div>
+                <div class="kpi-strip-value qty-positive">{{ number_format($report['stats']['low_count']) }}</div>
             </div>
-            <x-stat-card :label="__('ui.table.deficit')" :value="number_format($report['stats']['total_deficit_units'])" :hint="__('ui.status.pairs_unit', ['count' => number_format($report['stats']['urgent_total'])])" />
+            <div class="kpi-strip-item">
+                <div class="kpi-strip-label">{{ __('ui.kpi.total_deficit') }}</div>
+                <div class="kpi-strip-value">{{ number_format($report['stats']['total_deficit_units']) }}</div>
+            </div>
         </div>
     @endif
 
@@ -233,7 +257,7 @@
                         <tbody>
                             @foreach ($report['rows'] as $movement)
                                 <tr>
-                                    <td style="white-space: nowrap;">{{ $movement->occurred_at?->format('d M Y H:i') }}</td>
+                                    <td class="cell-nowrap">{{ $movement->occurred_at?->format('d M Y H:i') }}</td>
                                     <td><x-badge :variant="$movement->movementTypeBadge()">{{ $movement->movementTypeLabel() }}</x-badge></td>
                                     <td>{{ $movement->store?->name }}</td>
                                     <td><span class="sku-code">{{ $movement->productVariant?->sku }}</span></td>
@@ -242,8 +266,8 @@
                                         {{ $movement->quantity_change >= 0 ? '+' : '' }}{{ number_format($movement->quantity_change) }}
                                     </td>
                                     <td class="qty-cell">{{ number_format($movement->quantity_after) }}</td>
-                                    <td>{{ $movement->referenceNumber() ?: '—' }}</td>
-                                    <td>{{ $movement->user?->name ?? '—' }}</td>
+                                    <td>{{ $movement->referenceNumber() ?: '-' }}</td>
+                                    <td>{{ $movement->user?->name ?? '-' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

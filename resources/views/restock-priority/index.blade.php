@@ -13,7 +13,7 @@
         </div>
         <div class="stat-card is-priority-medium">
             <div class="stat-label">{{ __('ui.priority.medium') }}</div>
-            <div class="stat-value" style="color: var(--priority-medium-text);">{{ number_format($stats['medium_count']) }}</div>
+            <div class="stat-value priority-medium-value">{{ number_format($stats['medium_count']) }}</div>
             <div class="stat-hint">{{ __('ui.dashboard.triage_medium_hint') }}</div>
         </div>
         <div class="stat-card is-priority-low">
@@ -24,7 +24,7 @@
         <x-stat-card
             :label="__('ui.table.deficit')"
             :value="number_format($stats['total_deficit_units'])"
-            :hint="__('ui.status.pairs_unit', ['count' => number_format($stats['healthy_count'])]).' OK'"
+            :hint="__('ui.priority.healthy_variants_hint', ['count' => number_format($stats['healthy_count'])])"
         />
     </div>
 
@@ -111,7 +111,13 @@
             <x-empty-state
                 :title="__('ui.empty.no_restock_title')"
                 :message="__('ui.empty.no_restock_message')"
-            />
+            >
+                @if ($filters['store_id'] || $filters['category_id'] || $filters['priority'] !== 'all' || $filters['search'])
+                    <x-slot:action>
+                        <a href="{{ route('restock-priority.index') }}" class="btn btn-secondary btn-sm">{{ __('ui.actions.reset') }}</a>
+                    </x-slot:action>
+                @endif
+            </x-empty-state>
         @else
             <div class="table-responsive">
                 <table class="data-table">
