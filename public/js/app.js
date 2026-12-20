@@ -1,4 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const body = document.body;
+    const defaultUnitLabel = body.getAttribute('data-unit-label') || 'pairs';
+    const defaultNotAllowedLabel = body.getAttribute('data-not-allowed-label') || '(not allowed)';
+    const defaultBusyLabel = body.getAttribute('data-busy-label') || 'Saving...';
+
     // Mobile sidebar drawer controls with focus management & scroll lock
     const sidebar = document.getElementById('app-sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
@@ -9,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sidebar || !backdrop) return;
         sidebar.classList.remove('is-open');
         backdrop.classList.remove('is-open');
-        document.body.classList.remove('is-drawer-open');
+        body.classList.remove('is-drawer-open');
         if (openBtn) {
             openBtn.setAttribute('aria-expanded', 'false');
             if (restoreFocus) {
@@ -58,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         closeAccountMenu(false);
         sidebar.classList.add('is-open');
         backdrop.classList.add('is-open');
-        document.body.classList.add('is-drawer-open');
+        body.classList.add('is-drawer-open');
         if (openBtn) {
             openBtn.setAttribute('aria-expanded', 'true');
         }
@@ -90,12 +95,87 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Confirmation prompt for guarded destructive actions (delete/cancel)
+    // Styled native <dialog> confirmation for destructive actions
+    const confirmDialog = document.getElementById('confirm-dialog');
+    const confirmMessageEl = confirmDialog ? confirmDialog.querySelector('[data-confirm-message]') : null;
+    const confirmAcceptBtn = confirmDialog ? confirmDialog.querySelector('[data-confirm-accept]') : null;
+    const confirmCancelBtn = confirmDialog ? confirmDialog.querySelector('[data-confirm-cancel]') : null;
+    let pendingForm = null;
+    let lastTriggerEl = null;
+
+    if (confirmDialog && confirmCancelBtn && confirmAcceptBtn) {
+        confirmCancelBtn.addEventListener('click', () => {
+            confirmDialog.close('cancel');
+        });
+
+        confirmAcceptBtn.addEventListener('click', () => {
+            const targetForm = pendingForm;
+            confirmDialog.close('confirm');
+            if (targetForm) {
+                targetForm.dataset.confirmed = 'true';
+                if (typeof targetForm.requestSubmit === 'function') {
+                    targetForm.requestSubmit();
+                } else {
+                    targetForm.submit();
+                }
+            }
+        });
+
+        confirmDialog.addEventListener('close', () => {
+            pendingForm = null;
+            if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+                lastTriggerEl.focus();
+                lastTriggerEl = null;
+            }
+        });
+    }
+
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
+            if (form.dataset.confirmed === 'true') {
+                delete form.dataset.confirmed;
+                return;
+            }
+
             const message = form.getAttribute('data-confirm');
-            if (message && !window.confirm(message)) {
+            if (!message) return;
+
+            if (confirmDialog && typeof confirmDialog.showModal === 'function' && confirmMessageEl) {
                 event.preventDefault();
+                pendingForm = form;
+                lastTriggerEl = document.activeElement;
+                confirmMessageEl.textContent = message;
+                confirmDialog.showModal();
+                if (confirmCancelBtn) {
+                    confirmCancelBtn.focus();
+                }
+            } else if (!window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    // Double-submit guard & subtle loading state for mutating forms
+    document.querySelectorAll('form').forEach((form) => {
+        const method = (form.getAttribute('method') || 'GET').toUpperCase();
+        if (method === 'GET' || form.hasAttribute('data-no-lock')) return;
+
+        form.addEventListener('submit', (event) => {
+            if (event.defaultPrevented) return;
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
+
+            const submitBtn = event.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+            if (submitBtn && submitBtn.tagName === 'BUTTON') {
+                submitBtn.setAttribute('aria-busy', 'true');
+                submitBtn.disabled = true;
+                if (!submitBtn.classList.contains('locale-btn')) {
+                    submitBtn.dataset.originalText = submitBtn.textContent || '';
+                    submitBtn.textContent = defaultBusyLabel;
+                }
             }
         });
     });
@@ -166,6 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!tbody || !template) return;
 
+        const unitLabel = (form && form.getAttribute('data-unit-label')) || defaultUnitLabel;
+
         const readStockMap = (root) => {
             const mapEl = root ? root.querySelector('[data-stock-map]') : null;
             if (!mapEl) return {};
@@ -201,12 +283,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     hint.classList.remove('is-empty', 'is-available');
 
                     if (!storeId || !variantSelect.value) {
-                        hint.textContent = '—';
+                        hint.textContent = '-';
                         return;
                     }
 
                     const available = Number(storeStock[variantSelect.value] ?? 0);
-                    hint.textContent = `${available} pairs`;
+                    hint.textContent = `${available} ${unitLabel}`;
                     hint.classList.add(available > 0 ? 'is-available' : 'is-empty');
                 }
 
@@ -219,8 +301,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     diffHint.classList.remove('is-empty', 'is-available', 'diff-zero');
 
                     if (!storeId || !variantSelect.value) {
-                        systemHint.textContent = '—';
-                        diffHint.textContent = '—';
+                        systemHint.textContent = '-';
+                        diffHint.textContent = '-';
                         return;
                     }
 
@@ -316,6 +398,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const qtyInput = form.querySelector('[data-adjustment-quantity]');
         const currentEl = form.querySelector('[data-preview-current]');
         const afterEl = form.querySelector('[data-preview-after]');
+        const unitLabel = form.getAttribute('data-unit-label') || defaultUnitLabel;
+        const notAllowedLabel = form.getAttribute('data-not-allowed-label') || defaultNotAllowedLabel;
 
         if (!mapEl || !storeSelect || !variantSelect || !directionSelect || !qtyInput || !currentEl || !afterEl) {
             return;
@@ -334,8 +418,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const storeId = storeSelect.value;
             const variantId = variantSelect.value;
             if (!storeId || !variantId) {
-                currentEl.textContent = '—';
-                afterEl.textContent = '—';
+                currentEl.textContent = '-';
+                afterEl.textContent = '-';
                 return;
             }
 
@@ -343,12 +427,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const qty = Math.max(0, Number(qtyInput.value || 0));
             const projected = directionSelect.value === 'decrease' ? current - qty : current + qty;
 
-            currentEl.textContent = `${current} pairs`;
-            afterEl.textContent = `${projected} pairs`;
+            currentEl.textContent = `${current} ${unitLabel}`;
+            afterEl.textContent = `${projected} ${unitLabel}`;
 
             if (projected < 0) {
                 afterEl.classList.add('qty-negative');
-                afterEl.textContent = `${projected} pairs (not allowed)`;
+                afterEl.textContent = `${projected} ${unitLabel} ${notAllowedLabel}`;
             } else if (projected > current) {
                 afterEl.classList.add('qty-positive');
             } else if (projected < current) {

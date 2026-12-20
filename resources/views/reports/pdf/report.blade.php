@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ $report['title'] }} — Ilsproject Inventory</title>
+    <title>{{ $report['title'] }} | Ilsproject Inventory</title>
     <style>
         @page {
             margin: 18mm 14mm 18mm 14mm;
@@ -150,7 +150,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="brand">UMKM Ilsproject &mdash; {{ __('ui.nav.brand_sub') }}</div>
+        <div class="brand">UMKM Ilsproject | {{ __('ui.nav.brand_sub') }}</div>
         <div class="title">{{ $report['title'] }}</div>
         <p class="subtitle">{{ $report['subtitle'] }}</p>
     </div>

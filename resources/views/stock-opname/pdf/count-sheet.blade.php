@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Stock Opname Count Sheet — {{ $sheet['store']->name }}</title>
+    <title>Stock Opname Count Sheet | {{ $sheet['store']->name }}</title>
     <style>
         @page {
             margin: 16mm 12mm 16mm 12mm;
@@ -129,7 +129,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="brand">UMKM Ilsproject &mdash; Inventory Management System</div>
+        <div class="brand">UMKM Ilsproject | {{ __('ui.nav.brand_sub') }}</div>
         <div class="title">Physical Stock Opname Count Sheet</div>
         <p class="subtitle">Record shelf counts by hand, then enter the verified figures into Stock Opname in the web app.</p>
     </div>

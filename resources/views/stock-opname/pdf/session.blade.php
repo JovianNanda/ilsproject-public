@@ -141,8 +141,8 @@
         $discrepancies = $opname->items->where('difference', '!=', 0)->count();
     @endphp
     <div class="header">
-        <div class="brand">UMKM Ilsproject &mdash; Inventory Management System</div>
-        <div class="title">Stock Opname Report &mdash; {{ $opname->reference_number }}</div>
+        <div class="brand">UMKM Ilsproject | {{ __('ui.nav.brand_sub') }}</div>
+        <div class="title">Stock Opname Report: {{ $opname->reference_number }}</div>
         <p class="subtitle">Physical shelf count discrepancy summary and reconciliation record.</p>
     </div>
 
@@ -162,7 +162,7 @@
             </td>
             <td>
                 <span class="meta-label">Conducted By</span>
-                <strong>{{ $opname->conductor?->name ?? '—' }}</strong>
+                <strong>{{ $opname->conductor?->name ?? '-' }}</strong>
             </td>
             <td>
                 <span class="meta-label">Discrepancies</span>

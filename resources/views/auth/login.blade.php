@@ -17,13 +17,14 @@
                 name="email"
                 value="{{ old('email') }}"
                 class="form-control @error('email') is-invalid @enderror"
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
                 required
                 autofocus
                 autocomplete="username"
                 placeholder="name@ilsproject.local"
             >
             @error('email')
-                <div class="form-error">{{ $message }}</div>
+                <div id="email-error" class="form-error">{{ $message }}</div>
             @enderror
         </div>
 
@@ -35,6 +36,7 @@
                     type="password"
                     name="password"
                     class="form-control @error('password') is-invalid @enderror"
+                    @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
                     required
                     autocomplete="current-password"
                     placeholder="{{ __('ui.auth.password_placeholder') }}"
@@ -49,7 +51,7 @@
                 >{{ __('ui.auth.show') }}</button>
             </div>
             @error('password')
-                <div class="form-error">{{ $message }}</div>
+                <div id="password-error" class="form-error">{{ $message }}</div>
             @enderror
         </div>
 
